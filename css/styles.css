@@ -1,0 +1,128 @@
+body {
+  background-color: #f5f5f5;
+}
+
+/* Slider */
+.slider-img {
+  max-height: 320px;
+  object-fit: cover;
+}
+
+.carousel-caption h5 {
+  font-size: 2.2rem;        /* Título más grande */
+  font-weight: 700;
+  color: #ffffff;           /* Blanco */
+  font-weight: bolder;
+  text-shadow: 0 0 6px rgba(0,0,0,0.8); /* Sombra para más contraste */
+}
+
+.carousel-caption p {
+  font-size: 1.3rem;        /* Texto secundario más grande */
+  font-weight: 500;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(0,0,0,0.8);
+}
+
+/* Asegurar mejor posicionamiento en pantallas pequeñas */
+@media (max-width: 768px) {
+  .carousel-caption h5 {
+    font-size: 1.8rem;
+    -webkit-text-stroke: 1px #000000;
+  }
+  .carousel-caption p {
+    font-size: 1.1rem;
+    -webkit-text-stroke: 1px #000000;
+  }
+}
+
+
+/* Cards de productos */
+.product-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background-color: #fff;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.product-img {
+  max-height: 180px;
+  object-fit: contain;
+  padding: 10px;
+}
+
+.product-title {
+  font-size: 0.9rem;
+  height: 40px;
+  overflow: hidden;
+}
+
+/* Modal personalizado */
+.custom-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+}
+
+.custom-modal {
+  background: #ffffff;
+  border-radius: 6px;
+  width: 90%;
+  max-width: 700px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-modal.large {
+  max-width: 900px;
+}
+
+.custom-modal-header,
+.custom-modal-footer {
+  padding: 10px 15px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.custom-modal-footer {
+  border-top: 1px solid #dee2e6;
+  border-bottom: none;
+}
+
+.custom-modal-body {
+  padding: 15px;
+  overflow-y: auto;
+}
+
+/* Imagen pequeña del carrito */
+.cart-img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* Scroll bonito dentro del modal */
+.custom-modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-modal-body::-webkit-scrollbar-thumb {
+  background-color: rgba(0,0,0,0.2);
+  border-radius: 3px;
+}
+
+/* Evita parpadeo de expresiones Angular antes de compilar */
+[ng-cloak] {
+  display: none;
+}

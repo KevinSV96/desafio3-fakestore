@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es" ng-app="fakeStoreApp">
+<head>
+  <meta charset="UTF-8" />
+  <title>FakeStore - Mi Tienda</title>
+
+  <!-- Bootstrap 4 (opcional, mejora diseño / UX) -->
+  <link rel="stylesheet"
+        href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+        integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm"
+        crossorigin="anonymous">
+
+  <!-- Iconos (carrito, etc) -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- AngularJS 1.x -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body ng-controller="MainController as vm">
+
+  <!--
+    NAVBAR PRINCIPAL
+    - Muestra el nombre de la tienda (Diseño)
+    - Muestra total del carrito y botón para abrirlo (Cálculo de datos / UX)
+  -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <a class="navbar-brand" href="#">
+      FakeStore
+    </a>
+
+    <div class="ml-auto d-flex align-items-center">
+      <span class="text-light mr-3">
+        Total: {{ vm.getCartTotal() | currency:'$' }}
+      </span>
+      <button class="btn btn-outline-light" ng-click="vm.openCart()">
+        <i class="fas fa-shopping-cart"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+
+    <!--
+      SLIDER / CAROUSEL
+      - 3 imágenes mínimas (requisito)
+      - Solo decorativo para mejorar experiencia de usuario
+    -->
+
+     <div ng-if="vm.successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ vm.successMessage }}
+    <button type="button" class="close" ng-click="vm.clearMessages()">
+      <span>&times;</span>
+    </button>
+  </div>
+
+  <div ng-if="vm.errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ vm.errorMessage }}
+    <button type="button" class="close" ng-click="vm.clearMessages()">
+      <span>&times;</span>
+    </button>
+  </div>
+
+    <div id="mainCarousel" class="carousel slide mb-4" data-ride="carousel">
+      <ol class="carousel-indicators">
+        <li data-target="#mainCarousel" data-slide-to="0" class="active"></li>
+        <li data-target="#mainCarousel" data-slide-to="1"></li>
+        <li data-target="#mainCarousel" data-slide-to="2"></li>
+      </ol>
+
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img class="d-block w-100 slider-img"
+               src="https://picsum.photos/1200/300?random=1"
+               alt="Slider 1">
+          <div class="carousel-caption d-none d-md-block">
+            <h5>Bienvenido a FakeStore</h5>
+            <p>Encuentra los mejores productos al mejor precio.</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img class="d-block w-100 slider-img"
+               src="https://picsum.photos/1200/300?random=2"
+               alt="Slider 2">
+          <div class="carousel-caption d-none d-md-block">
+            <h5>Ofertas especiales</h5>
+            <p>Aprovecha nuestras promociones limitadas.</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img class="d-block w-100 slider-img"
+               src="https://picsum.photos/1200/300?random=3"
+               alt="Slider 3">
+          <div class="carousel-caption d-none d-md-block">
+            <h5>Compra segura</h5>
+            <p>Tu información siempre protegida.</p>
+          </div>
+        </div>
+      </div>
+
+      <a class="carousel-control-prev" href="#mainCarousel" role="button" data-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="sr-only">Anterior</span>
+      </a>
+      <a class="carousel-control-next" href="#mainCarousel" role="button" data-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="sr-only">Siguiente</span>
+      </a>
+    </div>
+
+    <!--
+      FILTROS DE PRODUCTOS
+      - Label: "Productos de la categoría :" (según consigna)
+      - Input de búsqueda por texto
+      - Dropdown de categorías (Filters de AngularJS)
+    -->
+    <div class="row mb-3 align-items-center">
+      <div class="col-md-6">
+        <h5>
+        Productos de la categoría :
+        <span class="font-weight-bold">
+            {{ vm.selectedCategory || 'Todas las categorías' }}
+        </span>
+        </h5>
+
+      </div>
+      <div class="col-md-3 mb-2 mb-md-0">
+        <input type="text"
+               class="form-control"
+               placeholder="Buscar producto por nombre..."
+               ng-model="vm.searchText"
+               ng-disabled="vm.loading">
+      </div>
+      <div class="col-md-3">
+        <select class="form-control"
+                ng-model="vm.selectedCategory"
+                ng-options="c for c in vm.categories"
+                ng-disabled="vm.loading || vm.categories.length === 0">
+          <option value="">Todas las categorías</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- MENSAJES DE ESTADO (Validaciones / manejo de errores) -->
+    <div ng-if="vm.loading" class="alert alert-info">
+    Cargando productos...
+  </div>
+
+   <div ng-if="vm.error && !vm.loading" class="alert alert-danger">
+    Ocurrió un error al cargar los productos desde la API. 
+    <button class="btn btn-sm btn-light ml-2" ng-click="vm.reload()">
+      Reintentar
+    </button>
+  </div>
+
+  <div ng-if="!vm.loading && !vm.error && (vm.filteredProducts().length === 0)" 
+       class="alert alert-warning">
+    No se encontraron productos con los filtros aplicados.
+  </div>
+
+    <div ng-if="!vm.loading && !vm.error && vm.filteredProducts().length === 0 && vm.products.length > 0"
+         class="alert alert-warning">
+      No se encontraron productos que coincidan con los filtros aplicados.
+    </div>
+
+    <!--
+      GRID DE PRODUCTOS
+      - Cada card se llena dinámicamente.
+      - Al hacer clic en "Detalles" se abre el modal.
+    -->
+  <div class="row" 
+       ng-if="!vm.loading && !vm.error && vm.filteredProducts().length > 0">
+    <div class="col-md-3 mb-4"
+         ng-repeat="product in vm.filteredProducts()">
+      <div class="card h-100 product-card">
+        <img class="card-img-top product-img" ng-src="{{product.image}}" alt="{{product.title}}">
+        <div class="card-body d-flex flex-column">
+          <h6 class="card-title product-title" title="{{product.title}}">
+            {{ product.title }}
+          </h6>
+          <p class="card-text font-weight-bold mb-2">
+            {{ product.price | currency:'$' }}
+          </p>
+          <button class="btn btn-primary mt-auto"
+                  ng-click="vm.openDetails(product)">
+            Detalles
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div> <!-- /container -->
+
+
+  <!--
+    MODAL DETALLES PRODUCTO
+    - Muestra información completa desde el JSON.
+    - Botón Agregar → actualiza carrito.
+    - Botón Cancelar → cierra modal.
+  -->
+  <div class="custom-modal-backdrop" ng-if="vm.showDetailsModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        <h5 class="mb-0">{{ vm.selectedProduct.title }}</h5>
+        <button type="button" class="close" ng-click="vm.closeDetails()">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="custom-modal-body">
+        <div class="row">
+          <div class="col-md-5 text-center mb-3 mb-md-0">
+            <img ng-src="{{vm.selectedProduct.image}}" class="img-fluid" alt="{{vm.selectedProduct.title}}">
+          </div>
+          <div class="col-md-7">
+            <p><strong>Categoría:</strong> {{ vm.selectedProduct.category }}</p>
+            <p><strong>Precio:</strong> {{ vm.selectedProduct.price | currency:'$' }}</p>
+            <p><strong>Descripción:</strong></p>
+            <p>{{ vm.selectedProduct.description }}</p>
+            <p ng-if="vm.selectedProduct.rating">
+              <strong>Calificación:</strong>
+              {{ vm.selectedProduct.rating.rate }} / 5
+              ({{ vm.selectedProduct.rating.count }} votos)
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button class="btn btn-secondary" ng-click="vm.closeDetails()">Cancelar</button>
+        <button class="btn btn-success" ng-click="vm.addToCartFromModal()">
+          Agregar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!--
+    MODAL CARRITO
+    - Detalle de cada producto, cantidad, precio y total a pagar.
+    - Usa datos persistidos en localStorage.
+  -->
+  <div class="custom-modal-backdrop" ng-if="vm.showCartModal">
+    <div class="custom-modal large">
+      <div class="custom-modal-header">
+        <h5 class="mb-0">Carrito de compras</h5>
+        <button type="button" class="close" ng-click="vm.closeCart()">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="custom-modal-body">
+        <div ng-if="vm.cartItems.length === 0" class="alert alert-info">
+          Tu carrito está vacío.
+        </div>
+
+        <table class="table table-sm" ng-if="vm.cartItems.length > 0">
+            <thead>
+             <tr>
+              <th>Producto</th>
+                 <th class="text-center">Cantidad</th>
+                 <th class="text-right">Precio</th>
+                 <th class="text-right">Subtotal</th>
+                  <th class="text-center">Quitar</th>
+            </tr>
+            </thead>
+
+          <tbody>
+            <tr ng-repeat="item in vm.cartItems">
+              <td>
+                <img ng-src="{{item.image}}" class="cart-img mr-2" alt="{{item.title}}">
+                {{ item.title }}
+              </td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-outline-secondary"
+                        ng-click="vm.decreaseQuantity(item)">-</button>
+                <span class="mx-2">{{ item.quantity }}</span>
+                <button class="btn btn-sm btn-outline-secondary"
+                        ng-click="vm.increaseQuantity(item)">+</button>
+              </td>
+              <td class="text-right">
+                {{ item.price | currency:'$' }}
+              </td>
+              <td class="text-right">
+                {{ (item.price * item.quantity) | currency:'$' }}
+              </td>
+               <td class="text-center">
+                <button class="btn btn-sm btn-outline-danger"
+              ng-click="vm.removeItem(item)">
+                <i class="fas fa-times"></i>
+                </button>
+                </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="custom-modal-footer d-flex justify-content-between align-items-center">
+        <div>
+          <strong>Total a pagar: </strong>
+          {{ vm.getCartTotal() | currency:'$' }}
+        </div>
+        <div>
+          <button class="btn btn-secondary mr-2"
+                  ng-click="vm.clearCart()"
+                  ng-disabled="vm.cartItems.length === 0">
+            Vaciar carrito
+          </button>
+          <button class="btn btn-success"
+                  ng-click="vm.pay()"
+                  ng-disabled="vm.cartItems.length === 0">
+            Pagar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- jQuery + Bootstrap JS (para el slider) -->
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+          integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+          crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+          integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+          crossorigin="anonymous"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+          integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+          crossorigin="anonymous"></script>
+
+  <!-- App AngularJS -->
+  <script src="js/app.js"></script>
+</body>
+</html>
